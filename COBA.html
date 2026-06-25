@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM - Solo Leveling</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #00d4ff;
+            font-family: 'Courier New', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(123, 47, 252, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 550px;
+            padding: 40px 20px 60px 20px;
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .container::-webkit-scrollbar-track {
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .container::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        /* PAGE NUMBER */
+        .page-number {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            font-size: 12px;
+            color: rgba(0, 212, 255, 0.2);
+            letter-spacing: 2px;
+            z-index: 10;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 212, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .page-number .current {
+            color: #00d4ff;
+        }
+
+        /* FOOTER WATERMARK */
+        .footer-watermark {
+            position: fixed;
+            bottom: 12px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: rgba(0, 212, 255, 0.08);
+            letter-spacing: 1px;
+            z-index: 10;
+            font-family: 'Courier New', monospace;
+            padding: 0 20px;
+            pointer-events: none;
+            user-select: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .footer-watermark .sep {
+            color: rgba(0, 212, 255, 0.05);
+            margin: 0 6px;
+        }
+
+        .footer-watermark .highlight {
+            color: rgba(0, 212, 255, 0.12);
+        }
+
+        .notification-label {
+            font-size: 14px;
+            color: rgba(0, 212, 255, 0.6);
+            letter-spacing: 6px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .popup {
+            background: rgba(0, 20, 40, 0.3);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 20px;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(0, 212, 255, 0.05), inset 0 0 60px rgba(0, 212, 255, 0.02);
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        .popup .title {
+            font-size: 18px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .popup .message {
+            font-size: 22px;
+            color: #fff;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .popup .message .highlight {
+            color: #00d4ff;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .popup .message .dim {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 14px;
+        }
+
+        .menu-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+            text-align: left;
+        }
+
+        .menu-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 6px;
+            background: rgba(0, 212, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.06);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .menu-list li:hover {
+            background: rgba(0, 212, 255, 0.06);
+            border-color: rgba(0, 212, 255, 0.2);
+            transform: translateX(4px);
+        }
+
+        .menu-list li .menu-icon {
+            font-size: 20px;
+            width: 32px;
+            text-align: center;
+        }
+
+        .menu-list li .menu-status {
+            margin-left: auto;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        .menu-list li .menu-status.done {
+            color: #00ff88;
+        }
+
+        .menu-list li .menu-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(0, 212, 255, 0.08);
+            border: 1px solid rgba(0, 212, 255, 0.08);
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .menu-list li .menu-badge.active {
+            background: rgba(0, 212, 255, 0.15);
+            border-color: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin: 12px 0;
+        }
+
+        .calendar-grid .day-btn {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 4px;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .calendar-grid .day-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .calendar-grid .day-btn .day-name {
+            display: block;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.2);
+            letter-spacing: 1px;
+        }
+
+        .calendar-grid .day-btn .day-num {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .calendar-grid .day-btn.active {
+            background: rgba(0, 212, 255, 0.12);
+            border-color: rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+        }
+
+        .calendar-grid .day-btn.completed {
+            border-color: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .calendar-grid .day-btn .check-mark {
+            font-size: 10px;
+        }
+
+        .quest-detail {
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .quest-detail::-webkit-scrollbar {
+            width: 3px;
+        }
+        .quest-detail::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .quest-detail .day-title {
+            color: #00d4ff;
+            font-size: 16px;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .quest-detail .day-sub {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quest-detail .exercise-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.03);
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+
+        .quest-detail .exercise-item .ex-name {
+            flex: 1;
+            min-width: 120px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .quest-detail .exercise-item .ex-name .sets-info {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 11px;
+        }
+
+        .quest-detail .exercise-item .ex-control {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quest-detail .exercise-item .ex-control input[type="number"] {
+            width: 55px;
+            padding: 4px 6px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            border-radius: 6px;
+            color: #00d4ff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .quest-detail .exercise-item .ex-control input[type="number"]:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.08);
+        }
+
+        .quest-detail .exercise-item .ex-control input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .quest-detail .exercise-item .ex-control .btn-minus,
+        .quest-detail .exercise-item .ex-control .btn-plus {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.08);
+            color: #00d4ff;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quest-detail .exercise-item .ex-control .btn-minus:hover,
+        .quest-detail .exercise-item .ex-control .btn-plus:hover {
+            background: rgba(0, 212, 255, 0.12);
+            border-color: rgba(0, 212, 255, 0.25);
+        }
+
+        .quest-detail .exercise-item .ex-progress {
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 13px;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .quest-detail .exercise-item .ex-progress .highlight {
+            color: #00d4ff;
+        }
+
+        .quest-detail .exercise-item .ex-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #00d4ff;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .quest-detail .exercise-item .ex-checkbox:checked {
+            opacity: 1;
+        }
+
+        .quest-detail .exercise-item .ex-checkbox:disabled {
+            cursor: not-allowed;
+            opacity: 0.15;
+        }
+
+        .quest-detail .exercise-item.done .ex-name {
+            text-decoration: line-through;
+            opacity: 0.4;
+        }
+
+        .quest-detail .exercise-item.done .ex-progress .highlight {
+            color: #00ff88;
+        }
+
+        .quest-detail .solo-bonus {
+            border-left: 2px solid #ffd700;
+            padding-left: 12px;
+            margin-top: 8px;
+        }
+
+        .quest-detail .solo-bonus .bonus-title {
+            color: #ffd700;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .btn {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            min-width: 90px;
+        }
+
+        .btn:hover {
+            background: rgba(0, 212, 255, 0.12);
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.08);
+            transform: scale(1.02);
+        }
+
+        .btn-yes {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.25);
+        }
+        .btn-yes:hover {
+            background: rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.12);
+        }
+
+        .btn-no {
+            background: rgba(255, 0, 0, 0.05);
+            border-color: rgba(255, 0, 0, 0.15);
+            color: #ff4444;
+        }
+        .btn-no:hover {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: rgba(255, 0, 0, 0.3);
+        }
+
+        .btn-gold {
+            background: rgba(255, 215, 0, 0.05);
+            border-color: rgba(255, 215, 0, 0.15);
+            color: #ffd700;
+        }
+        .btn-gold:hover {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-menu {
+            background: rgba(123, 47, 252, 0.08);
+            border-color: rgba(123, 47, 252, 0.15);
+            color: #a855f7;
+        }
+        .btn-menu:hover {
+            background: rgba(123, 47, 252, 0.15);
+            border-color: rgba(123, 47, 252, 0.3);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 11px;
+            min-width: 60px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .glitch {
+            animation: glitch 0.12s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 1px); }
+            40% { transform: translate(2px, -1px); }
+            60% { transform: translate(-1px, 2px); }
+            80% { transform: translate(1px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 12px 70px 12px;
+            }
+            .popup {
+                padding: 20px 16px;
+                min-height: 250px;
+            }
+            .popup .message {
+                font-size: 18px;
+            }
+            .btn {
+                padding: 10px 18px;
+                font-size: 11px;
+                min-width: 70px;
+            }
+            .calendar-grid .day-btn {
+                padding: 6px 2px;
+                font-size: 10px;
+            }
+            .calendar-grid .day-btn .day-num {
+                font-size: 13px;
+            }
+            .quest-detail .exercise-item {
+                font-size: 12px;
+            }
+            .quest-detail .exercise-item .ex-name {
+                font-size: 12px;
+                min-width: 80px;
+            }
+            .quest-detail .exercise-item .ex-control input[type="number"] {
+                width: 45px;
+                font-size: 12px;
+            }
+            .menu-list li {
+                font-size: 14px;
+                padding: 10px 12px;
+            }
+            .page-number {
+                font-size: 10px;
+                padding: 4px 10px;
+                top: 10px;
+                right: 12px;
+            }
+            .footer-watermark {
+                font-size: 8px;
+                bottom: 8px;
+            }
+            .footer-watermark .sep {
+                margin: 0 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-number" id="pageNumber">
+        <span class="current" id="pageCurrent">1</span>/<span id="pageTotal">18</span>
+    </div>
+
+    <!-- FOOTER WATERMARK -->
+    <div class="footer-watermark" id="footerWatermark">
+        <span class="highlight">Alfaris Gunawan</span>
+        <span class="sep">|</span>
+        <span>IG: @arufarisu</span>
+        <span class="sep">|</span>
+        <span>alfarisgunawan86@gmail.com</span>
+    </div>
+
+    <div class="container">
+        <div class="notification-label" id="notifLabel">NOTIFICATION</div>
+        <div class="popup" id="popup"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // DATA QUEST PER HARI (TARGET = Set × Rep)
+        // ============================================================
+        const weeklyQuests = {
+            senin: {
+                name: 'Senin',
+                emoji: '🟥',
+                focus: 'Chest, Shoulder, Triceps',
+                exercises: [
+                    { id: 'floor_press', name: 'Dumbbell Floor Press', sets: '4×10', target: 40, max: 80 },
+                    { id: 'squeeze_press', name: 'Dumbbell Squeeze Press', sets: '3×12', target: 36, max: 72 },
+                    { id: 'close_grip_bench', name: 'Barbell Close-Grip Bench', sets: '4×8', target: 32, max: 64 },
+                    { id: 'ohp', name: 'Barbell Overhead Press', sets: '4×10', target: 40, max: 80 },
+                    { id: 'lat_raise', name: 'Dumbbell Lateral Raise', sets: '3×12', target: 36, max: 72 },
+                    { id: 'front_raise', name: 'Dumbbell Front Raise', sets: '3×12', target: 36, max: 72 },
+                    { id: 'skull_crusher', name: 'Barbell Skull Crusher', sets: '3×10', target: 30, max: 60 },
+                    { id: 'overhead_ext', name: 'Overhead Dumbbell Extension', sets: '3×12', target: 36, max: 72 }
+                ],
+                bonus: null
+            },
+            selasa: {
+                name: 'Selasa',
+                emoji: '🟦',
+                focus: 'Back, Biceps, Forearm',
+                exercises: [
+                    { id: 'bent_over_row', name: 'Barbell Bent-Over Row', sets: '4×10', target: 40, max: 80 },
+                    { id: 'one_arm_row', name: 'One-Arm Dumbbell Row', sets: '3×12', target: 36, max: 72 },
+                    { id: 'pullover', name: 'Dumbbell Pullover', sets: '3×12', target: 36, max: 72 },
+                    { id: 'dumbbell_curl', name: 'Dumbbell Curl', sets: '4×10', target: 40, max: 80 },
+                    { id: 'hammer_curl', name: 'Hammer Curl', sets: '3×12', target: 36, max: 72 },
+                    { id: 'wrist_curl', name: 'Wrist Curl', sets: '4×15', target: 60, max: 120 },
+                    { id: 'reverse_curl', name: 'Reverse Curl', sets: '3×12', target: 36, max: 72 }
+                ],
+                bonus: null
+            },
+            rabu: {
+                name: 'Rabu',
+                emoji: '🟩',
+                focus: 'Legs + Core + Solo Leveling Bonus 🔥',
+                exercises: [
+                    { id: 'goblet_squat', name: 'Goblet Squat', sets: '4×12', target: 48, max: 96 },
+                    { id: 'rdl', name: 'Romanian Deadlift', sets: '4×10', target: 40, max: 80 },
+                    { id: 'calf_raise', name: 'Standing Calf Raise', sets: '4×20', target: 80, max: 160 },
+                    { id: 'russian_twist', name: 'Russian Twist', sets: '3×20', target: 60, max: 120 },
+                    { id: 'leg_raise', name: 'Leg Raise', sets: '3×15', target: 45, max: 90 },
+                    { id: 'plank', name: 'Plank (detik)', sets: '3×45s', target: 45, max: 90 }
+                ],
+                bonus: {
+                    title: '🔥 SOLO LEVELING BONUS',
+                    exercises: [
+                        { id: 'bonus_pushup', name: 'Push-up', sets: '3×25', target: 75, max: 150 },
+                        { id: 'bonus_situps', name: 'Sit-up', sets: '3×25', target: 75, max: 150 },
+                        { id: 'bonus_squats', name: 'Squat (Bodyweight)', sets: '3×25', target: 75, max: 150 },
+                        { id: 'bonus_running', name: 'Running (km)', sets: '5 km', target: 5, max: 10 }
+                    ]
+                }
+            },
+            kamis: {
+                name: 'Kamis',
+                emoji: '🟨',
+                focus: 'Shoulder + Rear Delts + Triceps',
+                exercises: [
+                    { id: 'arnold_press', name: 'Arnold Press', sets: '4×10', target: 40, max: 80 },
+                    { id: 'upright_row', name: 'Upright Row', sets: '3×12', target: 36, max: 72 },
+                    { id: 'rear_delt_fly', name: 'Dumbbell Rear Delt Fly', sets: '4×12', target: 48, max: 96 },
+                    { id: 'rear_delt_row', name: 'Bent-Over Row (Rear Delt)', sets: '3×12', target: 36, max: 72 },
+                    { id: 'close_grip_bench2', name: 'Close-Grip Bench Press', sets: '4×8', target: 32, max: 64 },
+                    { id: 'kickback', name: 'Dumbbell Kickback', sets: '3×12', target: 36, max: 72 }
+                ],
+                bonus: null
+            },
+            jumat: {
+                name: 'Jumat',
+                emoji: '🟧',
+                focus: 'Kardio Intens + Solo Leveling Bonus 🔥',
+                exercises: [
+                    { id: 'interval_run', name: 'Lari Interval (ronde)', sets: '10-12 ronde', target: 10, max: 20 }
+                ],
+                bonus: {
+                    title: '🔥 SOLO LEVELING BONUS (Setelah Lari)',
+                    exercises: [
+                        { id: 'bonus_pushup2', name: 'Push-up', sets: '3×20', target: 60, max: 120 },
+                        { id: 'bonus_situps2', name: 'Sit-up', sets: '3×20', target: 60, max: 120 },
+                        { id: 'bonus_squats2', name: 'Squat', sets: '3×20', target: 60, max: 120 }
+                    ]
+                }
+            },
+            sabtu: {
+                name: 'Sabtu',
+                emoji: '🟫',
+                focus: 'Kardio Ringan + Opsional Bonus',
+                exercises: [
+                    { id: 'walk', name: 'Jalan santai (menit)', sets: '30-45 menit', target: 30, max: 60 },
+                    { id: 'stretch', name: 'Stretching ringan', sets: '-', target: 1, max: 2 }
+                ],
+                bonus: {
+                    title: '🔥 OPSIONAL SOLO LEVELING',
+                    exercises: [
+                        { id: 'bonus_running2', name: 'Running (km)', sets: '3 km', target: 3, max: 6 },
+                        { id: 'bonus_pushup3', name: 'Push-up (total)', sets: '100 total', target: 100, max: 200 }
+                    ]
+                }
+            },
+            minggu: {
+                name: 'Minggu',
+                emoji: '⬜',
+                focus: 'Istirahat / Recovery',
+                exercises: [
+                    { id: 'walk2', name: 'Jalan ringan (menit)', sets: '10-15 menit', target: 10, max: 20 },
+                    { id: 'stretch2', name: 'Full body stretching', sets: '-', target: 1, max: 2 }
+                ],
+                bonus: null
+            }
+        };
+
+        const dayKeys = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
+        const dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        let questValues = {};
+        dayKeys.forEach(day => {
+            questValues[day] = {};
+            weeklyQuests[day].exercises.forEach(ex => {
+                questValues[day][ex.id] = 0;
+            });
+            if (weeklyQuests[day].bonus) {
+                weeklyQuests[day].bonus.exercises.forEach(ex => {
+                    questValues[day][ex.id] = 0;
+                });
+            }
+        });
+
+        let currentScreen = 1;
+        let isProcessing = false;
+        let selectedDay = null;
+
+        const TOTAL_SCREENS = 18;
+
+        // ============================================================
+        // SCREENS DATA
+        // ============================================================
+        const screens = {
+            1: {
+                page: '1/18',
+                notifLabel: 'NOTIFICATION',
+                message: `
+                    "The Secret Quest:<br><span class="highlight">Courage of the Weak.</span>"
+                    <br><br>
+                    <button class="btn btn-menu btn-sm" onclick="goToScreen(5)">📋 Menu</button>
+                `,
+                buttons: [{ text: 'NEXT', action: 'next' }]
+            },
+            2: {
+                page: '2/18',
+                notifLabel: 'NOTIFICATION',
+                message: `You have acquired the qualifications<br>to be a <span class="highlight">Player</span>.<br><br>Will you accept?`,
+                buttons: [{ text: 'NEXT', action: 'next' }]
+            },
+            3: {
+                page: '3/18',
+                notifLabel: 'NOTIFICATION',
+                title: '⚠️ WARNING',
+                message: `Your heart will stop in <span class="highlight">0.02 seconds</span><br>if you choose not to accept.<br><br>Will you accept?`,
+                buttons: [
+                    { text: 'YES', action: 'yes' },
+                    { text: 'NO', action: 'no' }
+                ]
+            },
+            4: {
+                page: '4/18',
+                notifLabel: 'NOTIFICATION',
+                message: `<span class="highlight" style="font-size: 32px;">✔</span><br><br>You have accepted.<br><br><span style="font-size: 16px; color: rgba(255,255,255,0.4);">SYSTEM CONNECTED...</span>`,
+                buttons: [{ text: 'CONTINUE', action: 'next' }]
+            },
+            5: {
+                page: '5/18',
+                notifLabel: '📋 MENU',
+                message: `
+                    <div style="font-size: 18px; color: #fff; margin-bottom: 12px;">
+                        <span class="highlight">SYSTEM</span> NAVIGATION
+                    </div>
+                    <ul class="menu-list">
+                        <li onclick="goToScreen(1)">
+                            <span class="menu-icon">📜</span>
+                            <span class="menu-label">Prologue</span>
+                            <span class="menu-badge active">Screen 1</span>
+                            <span class="menu-status done">✅</span>
+                        </li>
+                        <li onclick="goToScreen(9)">
+                            <span class="menu-icon">📅</span>
+                            <span class="menu-label">Weekly Quest</span>
+                            <span class="menu-badge">Screen 9</span>
+                            <span class="menu-status" id="menuQuestStatus">⬜</span>
+                        </li>
+                        <li onclick="goToScreen(6)">
+                            <span class="menu-icon">⚙️</span>
+                            <span class="menu-label">System Info</span>
+                            <span class="menu-badge">Screen 6-8</span>
+                            <span class="menu-status">➡️</span>
+                        </li>
+                    </ul>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.12); margin-top: 8px;">
+                        ── Select a destination ──
+                    </div>
+                `,
+                buttons: []
+            },
+            6: {
+                page: '6/18',
+                notifLabel: 'NOTIFICATION',
+                message: `<div style="padding:12px;border:1px solid rgba(0,212,255,0.08);border-radius:12px;">This system is designed to assist<br>the development of the Player.</div>`,
+                buttons: [{ text: 'NEXT', action: 'next' }]
+            },
+            7: {
+                page: '7/18',
+                notifLabel: 'NOTIFICATION',
+                message: `<div style="padding:12px;border:1px solid rgba(0,212,255,0.08);border-radius:12px;">Failure to comply with the system<br>may result in a <span class="highlight">penalty</span>.</div>`,
+                buttons: [{ text: 'NEXT', action: 'next' }]
+            },
+            8: {
+                page: '8/18',
+                notifLabel: 'NOTIFICATION',
+                message: `<div style="padding:12px;border:1px solid rgba(0,212,255,0.08);border-radius:12px;">The rewards have been delivered.</div>`,
+                buttons: [{ text: 'CONTINUE', action: 'next' }]
+            },
+            9: {
+                page: '9/18',
+                notifLabel: '📅 WEEKLY QUEST',
+                message: `
+                    <div style="font-size: 18px; color: #fff; margin-bottom: 8px;">
+                        Choose your <span class="highlight">training day</span>
+                    </div>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.2); margin-bottom: 12px;">
+                        Tap a day to view & track your quest
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        ${dayKeys.map((day, i) => `
+                            <button class="day-btn" onclick="selectDay('${day}')" id="cal-${day}">
+                                <span class="day-name">${dayLabels[i]}</span>
+                                <span class="day-num">${weeklyQuests[day].emoji}</span>
+                                <span class="check-mark" id="cal-check-${day}"></span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div style="font-size: 12px; color: rgba(255,255,255,0.15); margin-top: 4px;">
+                        ✅ = completed &nbsp;|&nbsp; 🔥 = bonus day
+                    </div>
+                `,
+                buttons: []
+            }
+        };
+
+        // ============================================================
+        // PROGRESS FUNCTIONS
+        // ============================================================
+        function updateProgress(day, exId, value) {
+            const num = parseInt(value) || 0;
+            const q = weeklyQuests[day];
+            if (!q) return;
+
+            let ex = q.exercises.find(e => e.id === exId);
+            let isBonus = false;
+            if (!ex && q.bonus) {
+                ex = q.bonus.exercises.find(e => e.id === exId);
+                isBonus = true;
+            }
+            if (!ex) return;
+
+            questValues[day][exId] = Math.max(0, num);
+            updateDayUI(day);
+            updateCalendarUI();
+        }
+
+        function adjustProgress(day, exId, amount) {
+            const current = questValues[day][exId] || 0;
+            const newVal = Math.max(0, current + amount);
+            updateProgress(day, exId, newVal);
+        }
+
+        function isExerciseComplete(day, exId) {
+            const q = weeklyQuests[day];
+            if (!q) return false;
+
+            let ex = q.exercises.find(e => e.id === exId);
+            if (!ex && q.bonus) {
+                ex = q.bonus.exercises.find(e => e.id === exId);
+            }
+            if (!ex) return false;
+
+            const val = questValues[day][exId] || 0;
+            return val >= ex.target;
+        }
+
+        function checkDayComplete(day) {
+            const q = weeklyQuests[day];
+            if (!q) return false;
+
+            for (const ex of q.exercises) {
+                if (!isExerciseComplete(day, ex.id)) return false;
+            }
+            if (q.bonus) {
+                for (const ex of q.bonus.exercises) {
+                    if (!isExerciseComplete(day, ex.id)) return false;
+                }
+            }
+            return true;
+        }
+
+        function getTotalProgress(day) {
+            const q = weeklyQuests[day];
+            if (!q) return { done: 0, total: 0 };
+
+            let total = q.exercises.length;
+            let done = 0;
+            for (const ex of q.exercises) {
+                if (isExerciseComplete(day, ex.id)) done++;
+            }
+            if (q.bonus) {
+                total += q.bonus.exercises.length;
+                for (const ex of q.bonus.exercises) {
+                    if (isExerciseComplete(day, ex.id)) done++;
+                }
+            }
+            return { done, total };
+        }
+
+        // ============================================================
+        // RENDER DAY SCREEN
+        // ============================================================
+        function renderDayScreen(dayKey) {
+            const day = weeklyQuests[dayKey];
+            if (!day) return;
+
+            const dayIndex = dayKeys.indexOf(dayKey);
+            const screenNum = 10 + dayIndex;
+            const totalProgress = getTotalProgress(dayKey);
+            const isComplete = checkDayComplete(dayKey);
+            const emoji = isComplete ? '✅' : day.emoji;
+
+            let exercisesHTML = day.exercises.map(ex => {
+                const val = questValues[dayKey][ex.id] || 0;
+                const complete = val >= ex.target;
+                return `
+                    <div class="exercise-item ${complete ? 'done' : ''}">
+                        <span class="ex-name">${ex.name} <span class="sets-info">(${ex.sets})</span></span>
+                        <div class="ex-control">
+                            <button class="btn-minus" onclick="adjustProgress('${dayKey}', '${ex.id}', -1)">−</button>
+                            <input type="number" id="input-${dayKey}-${ex.id}" 
+                                   value="${val}" 
+                                   min="0" 
+                                   onchange="updateProgress('${dayKey}', '${ex.id}', this.value)">
+                            <button class="btn-plus" onclick="adjustProgress('${dayKey}', '${ex.id}', 1)">+</button>
+                        </div>
+                        <span class="ex-progress">[<span class="highlight">${val}</span>/${ex.target}]</span>
+                        <input type="checkbox" class="ex-checkbox" ${complete ? 'checked' : ''} disabled>
+                    </div>
+                `;
+            }).join('');
+
+            let bonusHTML = '';
+            if (day.bonus) {
+                bonusHTML = `
+                    <div class="solo-bonus">
+                        <div class="bonus-title">${day.bonus.title}</div>
+                        ${day.bonus.exercises.map(ex => {
+                            const val = questValues[dayKey][ex.id] || 0;
+                            const complete = val >= ex.target;
+                            return `
+                                <div class="exercise-item ${complete ? 'done' : ''}">
+                                    <span class="ex-name" style="color:#ffd700;">${ex.name} <span class="sets-info" style="color:rgba(255,215,0,0.3);">(${ex.sets})</span></span>
+                                    <div class="ex-control">
+                                        <button class="btn-minus" onclick="adjustProgress('${dayKey}', '${ex.id}', -1)">−</button>
+                                        <input type="number" id="input-${dayKey}-${ex.id}" 
+                                               value="${val}" 
+                                               min="0" 
+                                               onchange="updateProgress('${dayKey}', '${ex.id}', this.value)">
+                                        <button class="btn-plus" onclick="adjustProgress('${dayKey}', '${ex.id}', 1)">+</button>
+                                    </div>
+                                    <span class="ex-progress">[<span class="highlight">${val}</span>/${ex.target}]</span>
+                                    <input type="checkbox" class="ex-checkbox" ${complete ? 'checked' : ''} disabled>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            const screen = {
+                page: `${screenNum}/18`,
+                notifLabel: `${emoji} ${day.name.toUpperCase()}`,
+                message: `
+                    <div class="quest-detail">
+                        <div class="day-title">${day.emoji} ${day.name} — ${day.focus}</div>
+                        <div class="day-sub">
+                            ${isComplete ? '✅ All completed! Great job!' : `⚡ Progress: ${totalProgress.done}/${totalProgress.total}`}
+                        </div>
+                        ${exercisesHTML}
+                        ${bonusHTML}
+                        <div style="text-align:center;margin-top:12px;font-size:12px;color:rgba(255,255,255,0.15);">
+                            ${isComplete ? '🎉 Quest complete!' : 'Complete all exercises to finish this day'}
+                        </div>
+                    </div>
+                `,
+                buttons: [
+                    { text: '📅 BACK', action: 'backCalendar' },
+                    { text: isComplete ? '✅ DONE' : '⏳ PROGRESS', action: 'checkDay' }
+                ]
+            };
+
+            const popup = document.getElementById('popup');
+            const notifLabel = document.getElementById('notifLabel');
+            const pageNum = document.getElementById('pageCurrent');
+            const pageTotal = document.getElementById('pageTotal');
+
+            popup.classList.remove('fade-in');
+            
+            notifLabel.textContent = screen.notifLabel;
+            pageNum.textContent = screen.page.split('/')[0];
+            pageTotal.textContent = screen.page.split('/')[1];
+
+            popup.innerHTML = `
+                ${screen.title ? `<div class="title">${screen.title}</div>` : ''}
+                <div class="message">${screen.message}</div>
+                <div class="btn-group">
+                    ${screen.buttons.map((btn) => `
+                        <button class="btn ${btn.text.includes('BACK') ? 'btn-menu' : ''} ${btn.text.includes('DONE') ? 'btn-gold' : ''}" 
+                                data-action="${btn.action}">
+                            ${btn.text}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            setTimeout(() => popup.classList.add('fade-in'), 50);
+
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    handleAction(this.dataset.action);
+                });
+            });
+        }
+
+        // ============================================================
+        // UPDATE UI
+        // ============================================================
+        function updateDayUI(dayKey) {
+            const day = weeklyQuests[dayKey];
+            if (!day) return;
+
+            day.exercises.forEach(ex => {
+                const input = document.getElementById(`input-${dayKey}-${ex.id}`);
+                if (input) {
+                    input.value = questValues[dayKey][ex.id] || 0;
+                }
+            });
+            if (day.bonus) {
+                day.bonus.exercises.forEach(ex => {
+                    const input = document.getElementById(`input-${dayKey}-${ex.id}`);
+                    if (input) {
+                        input.value = questValues[dayKey][ex.id] || 0;
+                    }
+                });
+            }
+
+            if (selectedDay === dayKey) {
+                renderDayScreen(dayKey);
+            }
+        }
+
+        function updateCalendarUI() {
+            dayKeys.forEach(day => {
+                const btn = document.getElementById('cal-' + day);
+                const check = document.getElementById('cal-check-' + day);
+                if (btn) {
+                    const complete = checkDayComplete(day);
+                    btn.classList.remove('completed', 'active');
+                    if (complete) {
+                        btn.classList.add('completed');
+                        if (check) check.textContent = '✅';
+                    } else {
+                        if (check) check.textContent = '';
+                    }
+                    if (selectedDay === day) {
+                        btn.classList.add('active');
+                    }
+                }
+            });
+
+            const menuStatus = document.getElementById('menuQuestStatus');
+            if (menuStatus) {
+                let totalComplete = 0;
+                dayKeys.forEach(day => {
+                    if (checkDayComplete(day)) totalComplete++;
+                });
+                if (totalComplete === 7) {
+                    menuStatus.textContent = '✅ All 7';
+                    menuStatus.className = 'menu-status done';
+                } else if (totalComplete > 0) {
+                    menuStatus.textContent = `${totalComplete}/7 ✅`;
+                    menuStatus.className = 'menu-status done';
+                } else {
+                    menuStatus.textContent = '⬜';
+                    menuStatus.className = 'menu-status';
+                }
+            }
+        }
+
+        function selectDay(day) {
+            selectedDay = day;
+            renderDayScreen(day);
+            updateCalendarUI();
+        }
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        function goToScreen(screenId) {
+            currentScreen = screenId;
+            renderScreen(screenId);
+        }
+
+        // ============================================================
+        // RENDER FUNGSI
+        // ============================================================
+        function renderScreen(screenId) {
+            const screen = screens[screenId];
+            if (!screen) {
+                if (screenId >= 10 && screenId <= 16) {
+                    const dayIdx = screenId - 10;
+                    if (dayIdx >= 0 && dayIdx < dayKeys.length) {
+                        selectedDay = dayKeys[dayIdx];
+                        renderDayScreen(selectedDay);
+                        return;
+                    }
+                }
+                return;
+            }
+
+            const popup = document.getElementById('popup');
+            const notifLabel = document.getElementById('notifLabel');
+            const pageNum = document.getElementById('pageCurrent');
+            const pageTotal = document.getElementById('pageTotal');
+
+            popup.classList.remove('fade-in', 'shake', 'glitch');
+
+            if (screen.page) {
+                const parts = screen.page.split('/');
+                pageNum.textContent = parts[0];
+                pageTotal.textContent = parts[1];
+            }
+
+            if (screen.notifLabel) {
+                notifLabel.style.display = 'block';
+                notifLabel.textContent = screen.notifLabel;
+            } else {
+                notifLabel.style.display = 'none';
+            }
+
+            popup.innerHTML = `
+                ${screen.title ? `<div class="title">${screen.title}</div>` : ''}
+                <div class="message">${screen.message}</div>
+                <div class="btn-group">
+                    ${screen.buttons.map((btn) => `
+                        <button class="btn ${btn.class || ''}" data-action="${btn.action}">
+                            ${btn.text}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            setTimeout(() => popup.classList.add('fade-in'), 50);
+
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    handleAction(this.dataset.action);
+                });
+            });
+
+            if (screenId === 5) updateCalendarUI();
+            if (screenId === 9) updateCalendarUI();
+        }
+
+        // ============================================================
+        // ACTION HANDLER
+        // ============================================================
+        function handleAction(action) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            switch (action) {
+                case 'next':
+                    if (currentScreen < 9) {
+                        currentScreen++;
+                        renderScreen(currentScreen);
+                    } else if (currentScreen >= 10 && currentScreen <= 16) {
+                        const dayIdx = currentScreen - 10;
+                        if (dayIdx < 6) {
+                            currentScreen++;
+                            selectedDay = dayKeys[currentScreen - 10];
+                            renderDayScreen(selectedDay);
+                        } else {
+                            currentScreen = 9;
+                            renderScreen(9);
+                        }
+                    } else {
+                        currentScreen = 9;
+                        renderScreen(9);
+                    }
+                    isProcessing = false;
+                    break;
+
+                case 'yes':
+                    currentScreen = 4;
+                    renderScreen(currentScreen);
+                    isProcessing = false;
+                    break;
+
+                case 'no':
+                    const popup = document.getElementById('popup');
+                    popup.classList.add('shake', 'glitch');
+                    setTimeout(() => {
+                        popup.classList.remove('shake', 'glitch');
+                        currentScreen = 2;
+                        renderScreen(currentScreen);
+                        isProcessing = false;
+                    }, 800);
+                    break;
+
+                case 'backCalendar':
+                    currentScreen = 9;
+                    renderScreen(9);
+                    isProcessing = false;
+                    break;
+
+                case 'checkDay':
+                    if (selectedDay) {
+                        const complete = checkDayComplete(selectedDay);
+                        if (complete) {
+                            alert('🎉 ' + selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1) + ' quest COMPLETE! Great job!');
+                        } else {
+                            const progress = getTotalProgress(selectedDay);
+                            alert('⚠️ Belum semua exercise selesai! Progress: ' + progress.done + '/' + progress.total);
+                        }
+                    }
+                    isProcessing = false;
+                    break;
+
+                default:
+                    isProcessing = false;
+            }
+        }
+
+        // ============================================================
+        // START
+        // ============================================================
+        renderScreen(1);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const btn = document.querySelector('.btn:not(.btn-no)');
+                if (btn) btn.click();
+            }
+        });
+
+        console.log('🔥 SYSTEM ONLINE!');
+        console.log('📌 Footer: Alfaris Gunawan | IG: @arufarisu | alfarisgunawan86@gmail.com');
+    </script>
+
+</body>
+</html>
